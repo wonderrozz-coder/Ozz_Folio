@@ -8167,6 +8167,9 @@ private slots:
         QVERIFY(!icon->property("text").toString().isEmpty());
         QVERIFY(fixture.window->property("showIcons").toBool());
 
+        clickItem(fixture.window, palette);
+        QTRY_VERIFY(buttons->property("colorsMenuOpen").toBool());
+
         // The same switch the palette menu's "File icons" entry flips.
         fixture.window->setProperty("showIcons", false);
         QTRY_VERIFY(!icon->isVisible());

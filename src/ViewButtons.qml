@@ -9,6 +9,8 @@ Row {
 
     required property var pane
     readonly property var host: ApplicationWindow.window
+    // For the UI test: the palette menu is open.
+    readonly property bool colorsMenuOpen: colorsMenu.opened
 
     // Small, as well as grey: they're for the odd moment, not for show.
     readonly property int buttonSize: Math.round(26 * theme.textScale)
