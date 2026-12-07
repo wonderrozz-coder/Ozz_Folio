@@ -74,7 +74,7 @@ function defaultConfig() {
     adapt: true,
     help: 'match: space-separated glob masks, case does not matter. ' +
       'kind: any, file or dir. newerThan/olderThan: 30s, 5m, 2h, 1d. ' +
-      'color: #rrggbb, a Total Commander BGR number, accent, urgent, muted or foreground. ' +
+      'color: #rrggbb, a BGR number, accent, urgent, muted or foreground. ' +
       'Later rules win.',
     rules: defaultRules()
   };
@@ -115,7 +115,7 @@ function parseKind(value) {
 }
 
 function parseColor(value) {
-  if (typeof value === 'number' && isFinite(value)) return tcColor(value);
+  if (typeof value === 'number' && isFinite(value)) return bgrColor(value);
   var text = String(value == null ? '' : value).trim();
   if (!text) return '';
   var lower = text.toLowerCase();
@@ -125,12 +125,12 @@ function parseColor(value) {
   }
   if (/^#[0-9a-f]{6}$/.test(lower)) return lower;
   if (/^#[0-9a-f]{8}$/.test(lower)) return lower;
-  if (/^\d+$/.test(lower)) return tcColor(Number(lower));
+  if (/^\d+$/.test(lower)) return bgrColor(Number(lower));
   return '';
 }
 
-// Total Commander stores colors as 0xBBGGRR.
-function tcColor(value) {
+// BGR numbers are 0xBBGGRR.
+function bgrColor(value) {
   var n = Math.max(0, Math.min(16777215, Math.floor(Number(value) || 0)));
   var r = n & 255;
   var g = (n >> 8) & 255;
@@ -337,7 +337,7 @@ function blend(from, to, amount) {
 var adaptCache = {};
 
 // Keeps the color's hue but blends it toward the foreground until it is
-// readable on the current background. A fixed Total Commander palette was
+// readable on the current background. A fixed palette was
 // made for one background, this one follows the theme.
 function adaptColor(value, fg, bg) {
   var color = parseHex(value);

@@ -28,7 +28,7 @@ test('masks are space separated, case insensitive globs', function () {
   assert.equal(Colors.match(rules, file('photo.png'), 1000000), '');
 });
 
-test('a plus prefix is a literal glob, like Total Commander', function () {
+test('a plus prefix is a literal glob', function () {
   var rules = compile([{ match: '+*', color: '#222222' }]);
   assert.equal(Colors.match(rules, file('+keep'), 1000000), '#222222');
   assert.equal(Colors.match(rules, file('keep'), 1000000), '');
@@ -77,7 +77,7 @@ test('a broken duration is not an unconditional rule', function () {
   assert.equal(Colors.match(rules, file('a'), 1000000), '');
 });
 
-test('Total Commander colors are BGR numbers', function () {
+test('BGR numbers are accepted', function () {
   assert.equal(Colors.parseColor(7339887), '#6fff6f');
   assert.equal(Colors.parseColor(262145), '#010004');
   assert.equal(Colors.parseColor('65535'), '#ffff00');
@@ -109,7 +109,7 @@ test('parseConfig rejects broken files and keeps good ones', function () {
   assert.equal(good.config.adapt, false);
 });
 
-test('default rules cover the Total Commander types and more', function () {
+test('default rules cover the file types and more', function () {
   var rules = compile(Colors.defaultConfig().rules);
   var old = 1000000 - 2 * 86400;
   function color(name) { return Colors.match(rules, file(name, { mtime: old }), 1000000); }

@@ -33,7 +33,7 @@ QString pad2(int value) {
     return QStringLiteral("%1").arg(value, 2, 16, QLatin1Char('0'));
 }
 
-QString tcColor(double value) {
+QString bgrColor(double value) {
     const qint64 n = qBound<qint64>(0, qint64(std::floor(value)), qint64(0xffffff));
     return QLatin1Char('#') + pad2(int(n & 255)) + pad2(int((n >> 8) & 255))
         + pad2(int((n >> 16) & 255));
@@ -383,7 +383,7 @@ QByteArray ColorScheme::defaultJson() {
 
 QString ColorScheme::parseColor(const QJsonValue &value) {
     if (value.isDouble())
-        return tcColor(value.toDouble());
+        return bgrColor(value.toDouble());
 
     const QString text = value.toString().trimmed();
     if (text.isEmpty())
@@ -407,7 +407,7 @@ QString ColorScheme::parseColor(const QJsonValue &value) {
         bool ok = false;
         const double number = lower.toDouble(&ok);
         if (ok)
-            return tcColor(number);
+            return bgrColor(number);
     }
     return {};
 }

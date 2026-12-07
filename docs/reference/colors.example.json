@@ -2,7 +2,7 @@
   "version": 1,
   "enabled": true,
   "adapt": true,
-  "help": "match: space-separated glob masks, case does not matter. kind: any, file or dir. newerThan/olderThan: 30s, 5m, 2h, 1d. color: #rrggbb, a Total Commander BGR number, accent, urgent, muted or foreground. Later rules win.",
+  "help": "match: space-separated glob masks, case does not matter. kind: any, file or dir. newerThan/olderThan: 30s, 5m, 2h, 1d. color: #rrggbb, a BGR number, accent, urgent, muted or foreground. Later rules win.",
   "rules": [
     {
       "label": "Folders",
