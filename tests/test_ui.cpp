@@ -166,7 +166,7 @@ private slots:
                 }
                 function pictureUrl() { return String(entry.dragImage) }
             }
-        )").arg(delegate, delegate == "FileRow" ? "depth: 0; expanded: false" : "",
+        )").arg(delegate, delegate == "FileRow" ? "depth: 0; expanded: false; iconGlyph: \"\"; iconColor: \"transparent\"" : "",
                delegate == "FileRow" ? "32" : "160").toUtf8(),
                           QUrl::fromLocalFile(sourceFolder() + "/DelegateDragPictureTest.qml"));
         std::unique_ptr<QObject> root(component.create());
@@ -230,7 +230,7 @@ private slots:
                     onActivated: opened += 1
                 }
             }
-        )").arg(delegate, delegate == "FileRow" ? "depth: 0; expanded: false" : "",
+        )").arg(delegate, delegate == "FileRow" ? "depth: 0; expanded: false; iconGlyph: \"\"; iconColor: \"transparent\"" : "",
                delegate == "FileRow" ? "32" : "160").toUtf8(),
                           QUrl::fromLocalFile(sourceFolder() + "/SpringOpenTest.qml"));
         std::unique_ptr<QObject> root(component.create());
@@ -3220,8 +3220,12 @@ private slots:
             component.setData(("import QtQuick\n" + view + " { width: 168; height: 192; nameColor: \"transparent\" }\n").toUtf8(),
                               QUrl::fromLocalFile(sourceFolder() + "/CutFadeTest.qml"));
             QVariantMap properties = item;
-            if (view == "FileTile")
+            if (view == "FileTile") {
                 properties.remove("depth"), properties.remove("expanded");
+            } else {
+                properties.insert("iconGlyph", QString());
+                properties.insert("iconColor", QColor(Qt::transparent));
+            }
             std::unique_ptr<QObject> shown(component.createWithInitialProperties(properties));
             QVERIFY2(shown, qPrintable(component.errorString()));
             QObject *picture = shown->findChild<QObject *>("picture");
@@ -8134,6 +8138,42 @@ private slots:
         QTest::mouseClick(window, Qt::LeftButton, {}, emptyPt);
         QTRY_COMPARE(backend->path(), sub);
         QTRY_VERIFY(backend->folder()->selectedPaths().isEmpty());
+    }
+
+    void listShowsYaziIconsAndTheToggleHidesThem()
+    {
+        QTemporaryDir home;
+        QVERIFY(home.isValid());
+        write(home.filePath("notes.md"), "plain text");
+        write(home.filePath("main.rs"), "fn main() {}");
+
+        FolioWindowFixture fixture(home.path(), home.path(), "list", QSize(1089, 600), 2);
+        QVERIFY(fixture.ready);
+
+        QQuickItem *buttons = findViewButtons(fixture.sidebar);
+        QVERIFY(buttons);
+        QQuickItem *palette = findChildProp(buttons, "glyph", "palette");
+        QVERIFY(palette);
+        QCOMPARE(palette->property("text").toString(), QStringLiteral("Colours and icons"));
+
+        QQuickItem *row = nullptr;
+        QTRY_VERIFY((row = findVisibleItem(fixture.window->contentItem(), [&](QQuickItem *item) {
+                         return item->property("path").toString() == home.filePath("notes.md");
+                     })) != nullptr);
+        QVERIFY(!row->property("iconGlyph").toString().isEmpty());
+        QQuickItem *icon = row->findChild<QQuickItem *>("fileIcon");
+        QVERIFY(icon);
+        QVERIFY(icon->isVisible());
+        QVERIFY(!icon->property("text").toString().isEmpty());
+        QVERIFY(fixture.window->property("showIcons").toBool());
+
+        // The same switch the palette menu's "File icons" entry flips.
+        fixture.window->setProperty("showIcons", false);
+        QTRY_VERIFY(!icon->isVisible());
+
+        fixture.window->setProperty("showIcons", true);
+        QTRY_VERIFY(icon->isVisible());
+        QVERIFY(!icon->property("text").toString().isEmpty());
     }
 };
 

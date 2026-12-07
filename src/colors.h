@@ -102,7 +102,7 @@ private:
 // snapshot() from its listing thread.
 class Colors : public QObject {
     Q_OBJECT
-    Q_PROPERTY(bool enabled READ enabled NOTIFY changed)
+    Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY changed)
     Q_PROPERTY(QString configPath READ configPath CONSTANT)
     Q_PROPERTY(QString error READ error NOTIFY changed)
 
@@ -114,6 +114,7 @@ public:
     static std::shared_ptr<const ColorState> snapshot();
 
     bool enabled() const;
+    void setEnabled(bool enabled);
     QString configPath() const;
     QString error() const;
 

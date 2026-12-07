@@ -578,6 +578,57 @@ bool Colors::enabled() const {
     return m_state && m_state->scheme && m_state->scheme->enabled;
 }
 
+void Colors::setEnabled(bool enabled) {
+    std::shared_ptr<const ColorScheme> scheme;
+    {
+        QMutexLocker locker(&m_mutex);
+        if (m_state && m_state->scheme)
+            scheme = m_state->scheme;
+    }
+    if (!scheme || scheme->enabled == enabled)
+        return;
+
+    // Rewrite only the top-level switch, so the rules and the user's
+    // formatting survive. A file that won't parse is left alone.
+    QJsonObject root;
+    QFile file(m_path);
+    if (file.exists()) {
+        if (!file.open(QIODevice::ReadOnly)) {
+            m_error = QStringLiteral("Cannot read %1").arg(m_path);
+            emit changed();
+            return;
+        }
+        QJsonParseError error;
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
+        if (error.error != QJsonParseError::NoError || !document.isObject()) {
+            m_error = QStringLiteral("%1: %2").arg(m_path, error.errorString());
+            emit changed();
+            return;
+        }
+        root = document.object();
+    } else {
+        root = QJsonDocument::fromJson(ColorScheme::defaultJson()).object();
+    }
+    root.insert(QStringLiteral("enabled"), enabled);
+
+    QDir().mkpath(QFileInfo(m_path).absolutePath());
+    QSaveFile out(m_path);
+    if (!out.open(QIODevice::WriteOnly)
+        || out.write(QJsonDocument(root).toJson(QJsonDocument::Indented)) < 0
+        || !out.commit()) {
+        m_error = QStringLiteral("Cannot write %1").arg(m_path);
+        emit changed();
+        return;
+    }
+
+    // The write also wakes the watcher; switch now rather than a moment later.
+    auto copy = std::make_shared<ColorScheme>(*scheme);
+    copy->enabled = enabled;
+    m_error.clear();
+    updateState(std::move(copy));
+    emit changed();
+}
+
 QString Colors::configPath() const {
     return m_path;
 }

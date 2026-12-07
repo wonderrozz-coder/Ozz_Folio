@@ -92,6 +92,7 @@ FileListView {
 
     delegate: FileRow {
         width: list.width
+        showIcons: ApplicationWindow.window && ApplicationWindow.window.showIcons !== undefined ? ApplicationWindow.window.showIcons : true
         zoom: list.zoom
         detailed: true
         tree: backend.folder.expandable

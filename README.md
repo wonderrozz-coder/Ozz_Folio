@@ -1,8 +1,41 @@
-# Files
+# Ozz_Folio
 
-![Files showing a folder of photos in the grid](docs/grid.png)
+Ozz_Folio is [Files (Folio)](https://github.com/omacom/folio), Omarchy's file
+manager, with two additions of mine: **Total Commander-style file name colours**
+and **Yazi 2D's file icons**. It installs beside the stock app as **Files (Ozz)**
+and keeps everything else as upstream.
 
-Files (`folio`) is Omarchy's file manager. It's one quiet window that follows your Omarchy theme and language, works from the keyboard, and never crawls your home folder in the background: folders are read when you open them, and thumbnails are made when a tile needs one, shared with every other app through `~/.cache/thumbnails`.
+![The grid view with picture previews and coloured names](docs/screenshots/grid-pictures.png)
+
+## What's different
+
+- **File name colours, Total Commander style.** Names are coloured by type,
+  name pattern, and age, from `~/.config/folio/colors.json`. Rules are read in
+  order, the last match wins, and the age rules overlay the type rules. Colours
+  adapt to the current theme when they would be unreadable. The palette button
+  opens a menu that switches the colours on or off or edits the file; Ctrl+Alt+C
+  edits it directly. [docs/colors.md](docs/colors.md) has the rules.
+- **Yazi 2D file icons.** The list and column views use the Nerd Font glyphs
+  from [Yazi 2D](https://github.com/wonderrozz-coder/yazi2d): folders by name,
+  then well-known file names, then extensions, each in its own colour. The grid
+  keeps its real previews. `src/fileicons.cpp` is generated from Yazi's
+  `src/icons.rs`.
+- **A palette menu**, not a direct jump to the file: colours on or off, icons on
+  or off, then "Edit colours file…". The icon switch is remembered in
+  `~/.config/folio/folio.conf`.
+- **Side-by-side install.** `bin/install-local` puts the build at
+  `~/.local/bin/folio-ozz` and a "Files (Ozz)" entry in the launcher, without
+  touching `/usr/bin/folio` or `SUPER + SHIFT + F`.
+
+Everything else, including the three views, previews, sidebar, split panes,
+plugins and dialogs, is upstream Files.
+
+| List with Yazi icons | Columns |
+| --- | --- |
+| ![Music in the list, with per-type icons and coloured names](docs/screenshots/list-music.png) | ![The config folder in columns](docs/screenshots/columns-home.png) |
+| ![Downloads in the list](docs/screenshots/list-downloads.png) | ![Archives in columns](docs/screenshots/columns-archive.png) |
+
+Files itself is one quiet window that follows your Omarchy theme and language, works from the keyboard, and never crawls your home folder in the background: folders are read when you open them, and thumbnails are made when a tile needs one, shared with every other app through `~/.cache/thumbnails`.
 
 - **Three views**: Finder-style columns, a list that opens folders in place as a tree, and a grid with real previews. Ctrl+1/2/3 switches.
 - **Space previews** pictures, video, audio, PDFs, text and Markdown at full size, and the names inside archives, in their own window.
@@ -10,7 +43,6 @@ Files (`folio`) is Omarchy's file manager. It's one quiet window that follows yo
 - **Right-click** (or Alt+Enter) to open with another app, rename, duplicate, compress, share by Dropbox link, Taildrop or LocalSend, and delete. Copy and paste work with other apps, and nothing is ever overwritten.
 - **Split** the window in two with Ctrl+Alt+N to move things between folders.
 - **Plugins** add sidebar sections, Share entries and views; Tailscale, Dropbox and LocalSend are plugins too. [docs/plugins.md](docs/plugins.md) shows how to write one.
-- **File name colours**, Total Commander style: names by type, name pattern and age, from `~/.config/folio/colors.json`. The palette button or Ctrl+Alt+C opens it; [docs/colors.md](docs/colors.md) explains the rules.
 
 | Columns | Preview |
 | --- | --- |
@@ -31,7 +63,7 @@ Files (`folio`) is Omarchy's file manager. It's one quiet window that follows yo
 | Ctrl+Shift+N | New folder |
 | Ctrl+P | Pin the folder |
 | Ctrl+N, Ctrl+Alt+N | New window, split |
-| Ctrl+Alt+C | Edit file name colours |
+| Ctrl+Alt+C | Edit the colours file |
 | Tab, Shift+Tab | Sidebar, panes and details |
 | ? | Every other shortcut |
 

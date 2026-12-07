@@ -1,5 +1,6 @@
 #include "foldermodel.h"
 #include "colors.h"
+#include "fileicons.h"
 #include "fileops.h"
 
 #include <QCache>
@@ -153,7 +154,7 @@ void FolderModel::setEntries(const QVector<Entry> &entries) {
     // Cached listings and theme switches carry colours computed earlier: put
     // the current ones on once, here, before the view sees the rows.
     QVector<Entry> colored = entries;
-    applyNameColors(colored);
+    applyDecorations(colored);
     beginResetModel();
     if (m_narrow.isEmpty()) {
         m_entries = colored;
@@ -167,7 +168,15 @@ void FolderModel::setEntries(const QVector<Entry> &entries) {
     emit countChanged();
 }
 
-void FolderModel::applyNameColors(QVector<Entry> &entries) {
+void FolderModel::applyDecorations(QVector<Entry> &entries) {
+    // Icons are cheap and independent of the colour config: always compute
+    // them, so the menu's toggle is instant and needs no re-listing.
+    for (Entry &entry : entries) {
+        const FileIcon icon = FileIcons::forEntry(entry.name, entry.isDir);
+        entry.iconGlyph = icon.glyph;
+        entry.iconColor = icon.color;
+    }
+
     const std::shared_ptr<const ColorState> state = Colors::snapshot();
     if (!state || !state->scheme || !state->scheme->enabled) {
         for (Entry &entry : entries)
@@ -186,8 +195,8 @@ void FolderModel::applyNameColors(QVector<Entry> &entries) {
 void FolderModel::recolor() {
     if (m_entries.isEmpty() && m_listed.isEmpty())
         return;
-    applyNameColors(m_listed);
-    applyNameColors(m_entries);
+    applyDecorations(m_listed);
+    applyDecorations(m_entries);
     if (!m_entries.isEmpty())
         emit dataChanged(index(0), index(m_entries.size() - 1), {NameColorRole});
 }
@@ -231,6 +240,8 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const {
     case DepthRole: return e.depth;
     case ExpandedRole: return m_expanded.contains(e.path);
     case NameColorRole: return e.nameColor.isValid() ? e.nameColor : QColor(0, 0, 0, 0);
+    case IconGlyphRole: return e.iconGlyph;
+    case IconColorRole: return e.iconColor;
     }
     return {};
 }
@@ -241,7 +252,8 @@ QHash<int, QByteArray> FolderModel::roleNames() const {
         {ModifiedRole, "modified"}, {KindRole, "kind"}, {MimeRole, "mime"},
         {ExtensionRole, "extension"}, {ItemCountRole, "itemCount"}, {SelectedRole, "selected"},
         {IconRole, "icon"}, {DepthRole, "depth"}, {ExpandedRole, "expanded"},
-        {NameColorRole, "nameColor"},
+        {NameColorRole, "nameColor"}, {IconGlyphRole, "iconGlyph"},
+        {IconColorRole, "iconColor"},
     };
 }
 
@@ -1047,7 +1059,7 @@ QVector<FolderModel::Entry> FolderModel::list(const QString &path, bool showHidd
     }
     ::closedir(dir);
     sortEntries(entries, sort, locale, foldersFirst);
-    applyNameColors(entries);
+    applyDecorations(entries);
     return entries;
 }
 
@@ -1163,7 +1175,7 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
     const auto tell = [&](bool all) {
         if (found && entries.size() > told && (all || since.elapsed() >= 100)) {
             QVector<Entry> page = entries.mid(told);
-            applyNameColors(page);
+            applyDecorations(page);
             found(page);
             told = entries.size();
             since.restart();
@@ -1260,7 +1272,7 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
     }
     tell(true);
     sortEntries(entries, sort, locale, foldersFirst);
-    applyNameColors(entries);
+    applyDecorations(entries);
     return entries;
 }
 
@@ -1637,7 +1649,7 @@ QVector<FolderModel::Entry> FolderModel::listRecent(const QString &xbel, bool sh
         if (entries.size() == limit)
             break;
     }
-    applyNameColors(entries);
+    applyDecorations(entries);
     return entries;
 }
 

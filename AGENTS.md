@@ -34,14 +34,18 @@ until the feature is stable.
 
 - `src/colors.h` / `src/colors.cpp` — the matcher and the `Colors` singleton:
   JSON parser, defaults, suffix fast path, compiled regex fallback, age,
-  priority, theme contrast adaptation, `QFileSystemWatcher` reload, and
-  `openConfig()`.
+  priority, theme contrast adaptation, `QFileSystemWatcher` reload,
+  `openConfig()`, and the writable `enabled` toggle.
+- `src/fileicons.h` / `src/fileicons.cpp` — the Yazi 2D tables, generated:
+  folders by name, then exact file names, then extensions, with a plain sheet
+  and folder fallback. `FileIcons::forEntry()` is pure and thread-safe.
 - `src/foldermodel.h` / `src/foldermodel.cpp` — one folder as a
   `QAbstractListModel`. Listing runs on a `QThreadPool`; the `Entry` struct
   carries `name`, `path`, `isDir`, `isLink`, `size`, `modified`, `mime`,
-  `extension`, `kind`, and `nameColor`. `applyNameColors()` runs in the listing
-  thread; `NameColorRole` exposes it. `setEntries()` recolours cached listings
-  and `recolor()` handles a config/theme change.
+  `extension`, `kind`, `nameColor`, `iconGlyph`, and `iconColor`.
+  `applyDecorations()` runs in the listing thread; `NameColorRole`,
+  `IconGlyphRole`, and `IconColorRole` expose it. `setEntries()` recolours
+  cached listings and `recolor()` handles a config/theme change.
   - `FolderModel::list()` is the single listing entry point.
   - `entryFromStat()` builds an `Entry`; search and recent-file collection are
     the other places entries are built.
@@ -92,9 +96,15 @@ roughly half a second, despite the matcher itself taking milliseconds.
 - Baseline is green: `bin/build` produces `build/folio`, and `bin/test` passes
   all suites (≈45 s offscreen). Docs pushed at `0d1a5ee` (2026-12-07).
 - Colours are implemented: `src/colors.*`, `NameColorRole`, delegate bindings,
-  palette button, `docs/colors.md`, and 20 matcher tests in
+  palette button, `docs/colors.md`, and 21 matcher tests in
   `tests/test_colors.cpp`. Age rules cover folders; `bin/install-local` puts the
   fork at `~/.local/bin/folio-ozz` with a "Files (Ozz)" launcher entry.
+- Icons: `src/fileicons.*` from the Yazi 2D tables, `IconGlyphRole` and
+  `IconColorRole`, a delegate `Text` in the Nerd Font, and a
+  `tests/test_fileicons.cpp` lookup suite. The palette button now opens a menu
+  with colour and icon switches plus "Edit colours file…". The icon switch is
+  `Main.qml`'s persisted `showIcons`; the colour switch is `Colors::enabled`,
+  written back into `colors.json`.
 - Upstream sync:
   ```bash
   git remote add upstream https://github.com/omacom/folio.git
@@ -115,8 +125,8 @@ roughly half a second, despite the matcher itself taking milliseconds.
 
 1. ~~Get `bin/build` and `bin/test` green on this fork.~~ Done (2026-12-07).
 2. ~~Port the matcher to `src/colors.{h,cpp}`.~~ Done, with
-   `tests/test_colors.cpp` (20 tests: parser, priority, age, BGR, masks,
-   adaptation, config path and reload).
+   `tests/test_colors.cpp` (21 tests: parser, priority, age, BGR, masks,
+   adaptation, config path, reload and the enable toggle).
 3. ~~Add `NameColorRole` and compute it in the listing thread; delegates read
    it.~~ Done, including recolour on config/theme change.
 4. ~~Add a "File colours" action that opens `~/.config/folio/colors.json`.~~

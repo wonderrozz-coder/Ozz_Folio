@@ -535,6 +535,7 @@ FocusScope {
                         }
                         delegate: FileRow {
                             width: column.width
+                            showIcons: ApplicationWindow.window && ApplicationWindow.window.showIcons !== undefined ? ApplicationWindow.window.showIcons : true
                             zoom: view.zoom
                             chevron: true
                             trail: name === ancestor.next
@@ -584,6 +585,7 @@ FocusScope {
 
                 delegate: FileRow {
                     width: here.width
+                    showIcons: ApplicationWindow.window && ApplicationWindow.window.showIcons !== undefined ? ApplicationWindow.window.showIcons : true
                     zoom: view.zoom
                     chevron: true
                     current: selected
@@ -645,6 +647,7 @@ FocusScope {
                 ColumnDrop { items: inside; folder: view.selected.path ?? "" }
                 delegate: FileRow {
                     width: inside.width
+                    showIcons: ApplicationWindow.window && ApplicationWindow.window.showIcons !== undefined ? ApplicationWindow.window.showIcons : true
                     zoom: view.zoom
                     chevron: true
                     current: selected

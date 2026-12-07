@@ -95,8 +95,8 @@ Row {
             }
         }
     }
-    // Opens colors.json in the user's editor. The file is created with the
-    // default rules on first use, so there is always something to edit.
+    // Colours and icons: a short menu over the button, the way sort and the
+    // current view work. Editing the file is the last entry, not the click.
     IconButton {
         id: colorsButton
         quiet: true
@@ -105,10 +105,34 @@ Row {
         implicitHeight: buttons.buttonSize
         visible: !chooser
         glyph: "palette"
-        text: qsTr("File name colours")
+        text: qsTr("Colours and icons")
+        active: colorsMenu.visible
         onClicked: {
-            if (typeof colors !== "undefined")
-                colors.openConfig()
+            if (colorsMenu.visible)
+                colorsMenu.close()
+            else
+                buttons.openMenu(colorsMenu, colorsButton)
+        }
+    }
+    FolioMenu {
+        id: colorsMenu
+        // A press on the button is left to its click, which closes it.
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+        FolioCheckItem {
+            text: qsTr("File name colours")
+            isOn: typeof colors !== "undefined" ? colors.enabled : true
+            onSwitched: if (typeof colors !== "undefined") colors.enabled = !colors.enabled
+        }
+        FolioCheckItem {
+            text: qsTr("File icons")
+            isOn: buttons.host ? buttons.host.showIcons : true
+            onSwitched: if (buttons.host) buttons.host.showIcons = !buttons.host.showIcons
+        }
+        MenuLine { }
+        FolioMenuItem {
+            text: qsTr("Edit colours file…")
+            keys: "Ctrl+Alt+C"
+            onTriggered: if (typeof colors !== "undefined") colors.openConfig()
         }
     }
     // Shows the current view; clicking moves to the next one.

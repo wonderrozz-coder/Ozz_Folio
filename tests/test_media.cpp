@@ -1623,6 +1623,8 @@ private slots:
                         "FileRow {\n"
                         "    width: 300\n"
                         "    nameColor: \"transparent\"\n"
+                        "    iconGlyph: \"\"\n"
+                        "    iconColor: \"transparent\"\n"
                         "    function all(item) { return Array.from(item.children).reduce((found, child) => found.concat(all(child)), [item]) }\n"
                         "    function picture() { return all(this).find(item => item.asynchronous === true) }\n"
                         "    function status() { return picture().status }\n"
@@ -1958,7 +1960,7 @@ private slots:
 
         // 1. FileRow resolves the right glyph for every expanded kind and skips thumbnails for code.
         QQmlComponent rowComp(&engine);
-        rowComp.setData("import QtQuick\nFileRow { width: 400; height: 32; nameColor: \"transparent\" }\n",
+        rowComp.setData("import QtQuick\nFileRow { width: 400; height: 32; nameColor: \"transparent\"; iconGlyph: \"\"; iconColor: \"transparent\" }\n",
                         QUrl::fromLocalFile(sourceFolder() + "/RowIconTest.qml"));
         QVERIFY2(rowComp.isReady(), qPrintable(rowComp.errorString()));
         struct Case { QString path, kind, mime, ext, glyph; bool symbolCard; bool textPage; bool listed; };

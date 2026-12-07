@@ -1,6 +1,7 @@
 #include "colors.h"
 
 #include <QTest>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QFile>
@@ -26,6 +27,14 @@ private:
                          qint64 now = 1000000)
     {
         return scheme->matchColor(name, isDir, isLink, mtime, now);
+    }
+
+    static QJsonObject readJson(const QString &path)
+    {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly))
+            return {};
+        return QJsonDocument::fromJson(file.readAll()).object();
     }
 
 private slots:
@@ -238,6 +247,26 @@ private slots:
             QVERIFY(QFileInfo::exists(expected));
             QVERIFY(colors.enabled());
         }
+        QStandardPaths::setTestModeEnabled(false);
+    }
+
+    void togglingEnabledKeepsTheRules()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        Colors colors(nullptr);
+        colors.setEnabled(true);
+        QVERIFY(colors.enabled());
+
+        const QJsonObject before = readJson(colors.configPath());
+        colors.setEnabled(false);
+        QVERIFY(!colors.enabled());
+
+        const QJsonObject after = readJson(colors.configPath());
+        QCOMPARE(after.value("enabled").toBool(), false);
+        QCOMPARE(after.value("rules").toArray().size(), before.value("rules").toArray().size());
+
+        colors.setEnabled(true);
+        QVERIFY(colors.enabled());
         QStandardPaths::setTestModeEnabled(false);
     }
 

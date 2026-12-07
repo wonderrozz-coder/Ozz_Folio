@@ -77,6 +77,7 @@
   "Close": "Close",
   "Close the right pane": "Close the right pane",
   "Close this pane": "Close this pane",
+  "Colours and icons": "Colours and icons",
   "Columns, list or grid": "Columns, list or grid",
   "Compress": "Compress",
   "Compressing %L1 of %Ln items into %2…": {
@@ -199,6 +200,7 @@
     "one": "Emptying the trash: %L1 of %Ln item…",
     "other": "Emptying the trash: %L1 of %Ln items…"
   },
+  "Edit colours file…": "Edit colours file…",
   "Edit file name colours": "Edit file name colours",
   "Emptying the trash…": "Emptying the trash…",
   "Escape closes": "Escape closes",
@@ -220,6 +222,7 @@
   },
   "Extracting needs bsdtar, from the libarchive package.": "Extracting needs bsdtar, from the libarchive package.",
   "FAT32 can't have %1 in a drive's name.": "FAT32 can't have %1 in a drive's name.",
+  "File icons": "File icons",
   "File name colours": "File name colours",
   "Files": "Files",
   "Files can't be pasted here.": "Files can't be pasted here.",

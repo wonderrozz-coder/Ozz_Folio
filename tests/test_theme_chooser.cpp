@@ -2190,6 +2190,8 @@ private slots:
                         detailed: true
                         tree: true
                         nameColor: "transparent"
+                        iconGlyph: ""
+                        iconColor: "transparent"
                     }
                 }
 

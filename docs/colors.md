@@ -8,9 +8,10 @@ age, and by name pattern. Rules live in one file you edit:
 ```
 
 The file is created with the default rules on first start. The palette button
-in the view buttons opens it in your editor, and so does **Ctrl + Alt + C**.
-Changes are picked up as soon as you save; no restart is needed. The same
-button also recreates the file if you delete it.
+in the view buttons opens a short menu: switch the colours on or off, switch
+the file icons on or off, or edit the file. **Ctrl + Alt + C** opens the file
+directly. Changes are picked up as soon as you save; no restart is needed.
+The same menu also recreates the file if you delete it.
 
 ## How a colour is chosen
 
@@ -61,8 +62,8 @@ your rules.
   "rules": [
     { "label": "Folders", "kind": "dir", "match": "*", "color": "accent" },
     { "label": "Images", "match": "*.jpg *.jpeg *.png *.webp *.svg", "color": "#f76cdb" },
-    { "label": "Today", "kind": "file", "match": "*", "newerThan": "1d", "color": "#5f7590" },
-    { "label": "Last five minutes", "kind": "file", "match": "*", "newerThan": "5m", "color": "#36a3ff" }
+    { "label": "Today", "match": "*", "newerThan": "1d", "color": "#5f7590" },
+    { "label": "Last five minutes", "match": "*", "newerThan": "5m", "color": "#36a3ff" }
   ]
 }
 ```
@@ -70,6 +71,20 @@ your rules.
 Rules whose colour is missing or not understood, or whose age cannot be
 parsed, are ignored. If the file is not valid JSON the previous good rules
 stay in effect while you fix it.
+
+## File icons
+
+List and columns show a Nerd Font glyph for every file and folder, with the
+same table as [Yazi 2D](https://github.com/wonderrozz-coder/yazi2d): folders by
+well-known name, files by exact name, then by extension, then a plain sheet.
+The glyphs use `JetBrainsMono Nerd Font`, which Omarchy installs. Files with a
+real thumbnail keep the thumbnail; plugins keep their own icon. The palette
+menu's **File icons** entry switches these per-type glyphs off and on, and the
+choice is remembered in `folio.conf`. The grid view is unchanged.
+
+The tables are generated once into `src/fileicons.cpp`; the listing thread
+fills `iconGlyph` and `iconColor` beside `nameColor`, so the delegate does no
+matching.
 
 ## Why it stays fast
 

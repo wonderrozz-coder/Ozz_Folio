@@ -24,6 +24,11 @@ Item {
     required property int depth
     required property bool expanded
     required property color nameColor
+    required property string iconGlyph
+    required property color iconColor
+
+    // Show Yazi's per-type glyphs instead of the plain folder/document ones.
+    property bool showIcons: true
 
     property bool current: false
     // The keyboard's cursor on an item that isn't selected (moved there with
@@ -156,9 +161,22 @@ Item {
                 visible: false
                 layer.enabled: thumb.layer.enabled
             }
+            Text {
+                anchors.fill: parent
+                visible: !thumb.visible && row.kind !== "item" && row.showIcons
+                text: row.iconGlyph
+                objectName: "fileIcon"
+                color: row.cut ? theme.secondaryForeground : row.iconColor
+                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: Math.round(16 * row.zoom)
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
             Glyph {
                 anchors.centerIn: parent
-                visible: !thumb.visible
+                // Plugins bring their own glyph; with icons off, so does
+                // every file and folder.
+                visible: !thumb.visible && (row.kind === "item" || !row.showIcons)
                 name: row.glyph
                 size: Math.round(16 * row.zoom)
                 color: row.isDir && !row.cut ? theme.accent : theme.secondaryForeground
