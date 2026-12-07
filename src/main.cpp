@@ -357,10 +357,10 @@ int main(int argc, char *argv[]) {
 
     setUp(app);
 
-    // Matches the window to folio.desktop, so the compositor (Wayland app_id)
-    // and the launcher pick up the installed icon. A chooser's windows have
-    // their own, so a window rule can float them.
-    app.setDesktopFileName(chooser ? "folio-chooser" : "folio");
+    // Matches the window to folio-ozz.desktop, so the compositor (Wayland
+    // app_id) and the launcher pick up the fork's icon and name. A chooser's
+    // windows keep their own, so a window rule can float them.
+    app.setDesktopFileName(chooser ? "folio-chooser" : "folio-ozz");
 
     std::unique_ptr<Session> session;
     const auto ensureSession = [&]() -> Windows * {

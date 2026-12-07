@@ -120,11 +120,11 @@ QJsonArray defaultRules() {
         QStringLiteral("#4b9696"));
     add(QStringLiteral("Marked with a plus"), QStringLiteral("+*"), QStringLiteral("#fdf59f"));
     add(QStringLiteral("Changed in the last 24 hours"), QStringLiteral("*"), QStringLiteral("#5f7590"),
-        QStringLiteral("file"), QStringLiteral("1d"));
+        QString(), QStringLiteral("1d"));
     add(QStringLiteral("Changed in the last 20 minutes"), QStringLiteral("*"), QStringLiteral("#2f7bd0"),
-        QStringLiteral("file"), QStringLiteral("20m"));
+        QString(), QStringLiteral("20m"));
     add(QStringLiteral("Changed in the last 5 minutes"), QStringLiteral("*"), QStringLiteral("#36a3ff"),
-        QStringLiteral("file"), QStringLiteral("5m"));
+        QString(), QStringLiteral("5m"));
     return rules;
 }
 

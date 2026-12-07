@@ -1,0 +1,40 @@
+#!/bin/bash
+# Installs this fork for the current user, next to the system Folio, without
+# replacing it: ~/.local/bin/folio-ozz plus a "Files (Ozz)" launcher entry.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+prefix="${PREFIX:-$HOME/.local}"
+app="folio-ozz"
+
+if [[ ! -x "$root/build/folio" ]]; then
+  "$root/bin/build"
+fi
+
+install -Dm755 "$root/build/folio" "$prefix/bin/$app"
+install -Dm644 "$root/share/folio.svg" "$prefix/share/icons/hicolor/scalable/apps/$app.svg"
+install -d "$prefix/share/applications"
+
+# The absolute Exec means the launcher does not depend on ~/.local/bin being
+# in the session's PATH. Terminal=false keeps it a normal application window.
+cat >"$prefix/share/applications/$app.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Files (Ozz)
+GenericName=File Manager
+Comment=Ozz's Folio with file name colours
+Keywords=folder;explorer;browse;folio;ozz;
+Exec=$prefix/bin/$app %U
+Icon=$app
+Terminal=false
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+StartupWMClass=$app
+EOF
+
+command -v update-desktop-database >/dev/null && update-desktop-database "$prefix/share/applications"
+command -v gtk-update-icon-cache >/dev/null \
+  && gtk-update-icon-cache -f -t "$prefix/share/icons/hicolor" >/dev/null 2>&1 || true
+
+echo "Installed $prefix/bin/$app"
+echo "Launcher: $prefix/share/applications/$app.desktop"

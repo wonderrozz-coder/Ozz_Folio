@@ -163,10 +163,13 @@ private slots:
         QCOMPARE(at("plain"), QString());
     }
 
-    void defaultFoldersUseTheThemeAccent()
+    void defaultFoldersFollowTheAgeLayersThenAccent()
     {
         const auto scheme = ColorScheme::parse(ColorScheme::defaultJson());
-        QCOMPARE(color(scheme, "src", true), QStringLiteral("accent"));
+        // A just-changed folder is "changed in the last 5 minutes"; once it is
+        // older than a day no age rule matches and the folder accent shows.
+        QCOMPARE(color(scheme, "recent", true), QStringLiteral("#36a3ff"));
+        QCOMPARE(color(scheme, "old", true, false, 1000000 - 2 * 86400), QStringLiteral("accent"));
     }
 
     void defaultAgeRulesLayerFromADayToFiveMinutes()
@@ -179,6 +182,10 @@ private slots:
         QCOMPARE(at(600), QStringLiteral("#2f7bd0"));
         QCOMPARE(at(3600), QStringLiteral("#5f7590"));
         QCOMPARE(at(2 * 86400), QStringLiteral("#b5affa"));
+
+        // Age layers are not for files only: a recent folder gets them too.
+        QCOMPARE(color(scheme, "recent", true, false, now - 60, now), QStringLiteral("#36a3ff"));
+        QCOMPARE(color(scheme, "old", true, false, now - 2 * 86400, now), QStringLiteral("accent"));
     }
 
     void adaptationKeepsColoursReadable()

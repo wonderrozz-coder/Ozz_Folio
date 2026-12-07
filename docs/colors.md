@@ -30,8 +30,12 @@ A rule can limit itself:
   file managers prefix with a plus.
 
 `newerThan` and `olderThan` can be combined: a rule with both only matches
-inside that window. If a rule has an age condition, files with no readable
-modification time are skipped.
+inside that window. Age rules apply to files and folders alike unless the rule
+says `"kind": "file"`. Entries with no readable modification time are skipped
+by a rule that has an age condition.
+
+If your `colors.json` was created before age rules covered folders, remove
+`"kind": "file"` from those rules.
 
 ## Colours
 

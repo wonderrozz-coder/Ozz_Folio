@@ -17,7 +17,12 @@ are in [docs/colors.md](docs/colors.md).
 bin/build        # cmake + ninja/make, output build/folio
 bin/test         # builds, then ctest offscreen
 ./build/folio ~/Music
+bin/install-local # ~/.local/bin/folio-ozz + "Files (Ozz)" launcher entry
 ```
+
+`bin/install-local` never touches `/usr/bin/folio` or the system `folio.desktop`.
+The fork sets its desktop file name to `folio-ozz`, so the launcher, window and
+icon are distinct from stock Files; `Terminal=false` keeps it a normal window.
 
 Folio is C++17 and Qt 6 (Quick, QuickControls2, DBus, Concurrent). Do not add
 runtime dependencies. The installed stock app is `folio` 0.8.4 at
@@ -87,8 +92,9 @@ roughly half a second, despite the matcher itself taking milliseconds.
 - Baseline is green: `bin/build` produces `build/folio`, and `bin/test` passes
   all suites (≈45 s offscreen). Docs pushed at `0d1a5ee` (2026-12-07).
 - Colours are implemented: `src/colors.*`, `NameColorRole`, delegate bindings,
-  palette button, `docs/colors.md`, and 18 matcher tests in
-  `tests/test_colors.cpp`.
+  palette button, `docs/colors.md`, and 20 matcher tests in
+  `tests/test_colors.cpp`. Age rules cover folders; `bin/install-local` puts the
+  fork at `~/.local/bin/folio-ozz` with a "Files (Ozz)" launcher entry.
 - Upstream sync:
   ```bash
   git remote add upstream https://github.com/omacom/folio.git
@@ -109,8 +115,8 @@ roughly half a second, despite the matcher itself taking milliseconds.
 
 1. ~~Get `bin/build` and `bin/test` green on this fork.~~ Done (2026-12-07).
 2. ~~Port the matcher to `src/colors.{h,cpp}`.~~ Done, with
-   `tests/test_colors.cpp` (18 tests: parser, priority, age, BGR, masks,
-   adaptation).
+   `tests/test_colors.cpp` (20 tests: parser, priority, age, BGR, masks,
+   adaptation, config path and reload).
 3. ~~Add `NameColorRole` and compute it in the listing thread; delegates read
    it.~~ Done, including recolour on config/theme change.
 4. ~~Add a "File colours" action that opens `~/.config/folio/colors.json`.~~
@@ -118,6 +124,9 @@ roughly half a second, despite the matcher itself taking milliseconds.
 5. Visual check on `~/Music`, `~/Downloads` and a 5,000-file folder against
    stock `folio`; folder open must stay instant. Check config reload while
    switching themes.
-6. Optional: help-overlay entry or a key binding for the palette button, and a
-   small status if `colors.json` fails to parse (`Colors::error` is exposed but
-   not shown yet).
+6. ~~Optional: help-overlay entry or a key binding for the palette button, and a
+   small status if `colors.json` fails to parse.~~ Done: **Ctrl + Alt + C** and
+   a help entry; `Colors::error` is exposed but still not shown in the UI.
+7. ~~Register the fork as a launcher application.~~ Done:
+   `bin/install-local` installs `folio-ozz` and "Files (Ozz)" with
+   `Terminal=false`; it never replaces stock Folio.
