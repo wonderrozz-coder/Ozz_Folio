@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QAbstractListModel>
+#include <QColor>
 #include <QQmlParserStatus>
 #include <functional>
 #include <QDateTime>
@@ -62,12 +63,15 @@ public:
         IconRole,
         DepthRole,
         ExpandedRole,
+        NameColorRole,
     };
 
     struct Entry {
         QString name;
         QString path;
         bool isDir = false;
+        // A symbolic link, even one that leads to a folder (then isDir too).
+        bool isLink = false;
         qint64 size = 0;
         QDateTime modified;
         QString kind;
@@ -80,6 +84,9 @@ public:
         int itemCount = -1;
         // The first pictures in a folder, for the preview window.
         QStringList peek;
+        // The name's colour from colors.json, computed once while listing;
+        // invalid means the theme's normal colour.
+        QColor nameColor;
         // How deep in the tree: 0 for the folder's own items, 1 for those of
         // a folder opened in place under them, and so on.
         int depth = 0;
@@ -268,6 +275,11 @@ private:
     // The search whose matches are shown (or being found).
     QString m_shownQuery;
     void setEntries(const QVector<Entry> &entries);
+    // Fills Entry::nameColor from the current colors.json snapshot. Static
+    // and safe to call from a listing thread.
+    static void applyNameColors(QVector<Entry> &entries);
+    // The config or theme changed: recolour what is shown, in place.
+    void recolor();
     void clearEntries();
     QString cacheKey() const;
     void remember();

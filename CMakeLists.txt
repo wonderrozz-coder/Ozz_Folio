@@ -117,6 +117,7 @@ if(BUILD_TESTING)
   folio_add_test(NAME test_plugins SOURCES tests/test_plugins.cpp)
   folio_add_test(NAME test_theme_chooser SOURCES tests/test_theme_chooser.cpp)
   add_dependencies(test_theme_chooser folio)
+  folio_add_test(NAME test_colors SOURCES tests/test_colors.cpp)
   folio_add_test(NAME test_i18n SOURCES tests/test_i18n.cpp)
 endif()
 

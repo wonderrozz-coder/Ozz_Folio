@@ -1583,6 +1583,7 @@ private slots:
         tileComp.setData("import QtQuick\n"
                          "FileTile {\n"
                          "    width: 168; height: 192\n"
+                         "    nameColor: \"transparent\"\n"
                          "    function all(item) { return Array.from(item.children).reduce((found, child) => found.concat(all(child)), [item]) }\n"
                          "    function picture() { return all(this).find(item => item.asynchronous === true) }\n"
                          "    function status() { return picture().status }\n"
@@ -1599,7 +1600,8 @@ private slots:
             std::unique_ptr<QObject> tile(tileComp.createWithInitialProperties(
                 {{"index", 0}, {"name", c.name}, {"path", path}, {"isDir", false}, {"kind", "image"},
                  {"mime", "image/png"}, {"extension", "PNG"}, {"itemCount", -1}, {"icon", QString()},
-                 {"size", 1}, {"modified", QFileInfo(path).lastModified()}, {"selected", false}}));
+                 {"size", 1}, {"modified", QFileInfo(path).lastModified()}, {"selected", false},
+                 {"nameColor", QColor(Qt::transparent)}}));
             QVERIFY2(tile, qPrintable(tileComp.errorString()));
             const auto said = [&](const char *function) {
                 QVariant result;
@@ -1620,6 +1622,7 @@ private slots:
         rowComp.setData("import QtQuick\n"
                         "FileRow {\n"
                         "    width: 300\n"
+                        "    nameColor: \"transparent\"\n"
                         "    function all(item) { return Array.from(item.children).reduce((found, child) => found.concat(all(child)), [item]) }\n"
                         "    function picture() { return all(this).find(item => item.asynchronous === true) }\n"
                         "    function status() { return picture().status }\n"
@@ -1631,7 +1634,7 @@ private slots:
             {{"index", 0}, {"name", "banner.png"}, {"path", bannerPath}, {"isDir", false}, {"kind", "image"},
              {"mime", "image/png"}, {"extension", "PNG"}, {"itemCount", -1}, {"icon", QString()},
              {"size", 1}, {"modified", QFileInfo(bannerPath).lastModified()}, {"selected", false},
-             {"depth", 0}, {"expanded", false}}));
+             {"depth", 0}, {"expanded", false}, {"nameColor", QColor(Qt::transparent)}}));
         QVERIFY2(row, qPrintable(rowComp.errorString()));
         const auto rowSaid = [&](const char *function) {
             QVariant result;
@@ -1674,6 +1677,7 @@ private slots:
         component.setData("import QtQuick\n"
                           "FileTile {\n"
                           "    width: 168; height: 192\n"
+                          "    nameColor: \"transparent\"\n"
                           "    function all(item) { return Array.from(item.children).reduce((found, child) => found.concat(all(child)), [item]) }\n"
                           "    function picture() { return all(this).find(item => item.asynchronous === true).status }\n"
                           "    function marks() {\n"
@@ -1688,7 +1692,8 @@ private slots:
             return std::unique_ptr<QObject>(component.createWithInitialProperties(
                 {{"index", 0}, {"name", QFileInfo(path).fileName()}, {"path", path}, {"isDir", false}, {"kind", kind},
                  {"mime", mime}, {"extension", QFileInfo(path).suffix().toUpper()}, {"itemCount", -1}, {"icon", QString()},
-                 {"size", 1}, {"modified", QFileInfo(path).lastModified()}, {"selected", false}}));
+                 {"size", 1}, {"modified", QFileInfo(path).lastModified()}, {"selected", false},
+                 {"nameColor", QColor(Qt::transparent)}}));
         };
         const auto said = [](QObject *tile, const char *function) {
             QVariant result;
@@ -1953,7 +1958,7 @@ private slots:
 
         // 1. FileRow resolves the right glyph for every expanded kind and skips thumbnails for code.
         QQmlComponent rowComp(&engine);
-        rowComp.setData("import QtQuick\nFileRow { width: 400; height: 32 }\n",
+        rowComp.setData("import QtQuick\nFileRow { width: 400; height: 32; nameColor: \"transparent\" }\n",
                         QUrl::fromLocalFile(sourceFolder() + "/RowIconTest.qml"));
         QVERIFY2(rowComp.isReady(), qPrintable(rowComp.errorString()));
         struct Case { QString path, kind, mime, ext, glyph; bool symbolCard; bool textPage; bool listed; };
@@ -1992,7 +1997,7 @@ private slots:
         // 2. FileTile uses discArt for disc, symbolArt with the right glyph for non-document kinds,
         //    and Format.page() text-page thumbnails for code and CSV.
         QQmlComponent tileComp(&engine);
-        tileComp.setData("import QtQuick\nFileTile { width: 168; height: 192 }\n",
+        tileComp.setData("import QtQuick\nFileTile { width: 168; height: 192; nameColor: \"transparent\" }\n",
                          QUrl::fromLocalFile(sourceFolder() + "/TileIconTest.qml"));
         QVERIFY2(tileComp.isReady(), qPrintable(tileComp.errorString()));
         const auto makeTile = [&](const Case &c) {

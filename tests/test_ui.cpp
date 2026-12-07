@@ -161,6 +161,7 @@ private slots:
                     index: 0; name: "notes.txt"; path: "/notes.txt"; isDir: false
                     kind: "text"; mime: "text/plain"; extension: "TXT"
                     size: 1; modified: new Date(0); itemCount: -1; icon: ""; selected: false
+                    nameColor: "transparent"
                     %2
                 }
                 function pictureUrl() { return String(entry.dragImage) }
@@ -224,6 +225,7 @@ private slots:
                     index: 0; name: "folder"; path: folder; isDir: true
                     kind: "folder"; mime: "inode/directory"; extension: ""
                     size: 0; modified: new Date(0); itemCount: 0; icon: ""; selected: false
+                    nameColor: "transparent"
                     %2
                     onActivated: opened += 1
                 }
@@ -3212,10 +3214,10 @@ private slots:
         const QVariantMap item{{"index", 0}, {"name", "nightly"}, {"path", folder}, {"isDir", true}, {"kind", "folder"},
                                {"mime", "inode/directory"}, {"extension", QString()}, {"itemCount", 0}, {"icon", QString()},
                                {"size", 0}, {"modified", QDateTime::currentDateTime()}, {"selected", false},
-                               {"depth", 0}, {"expanded", false}};
+                               {"depth", 0}, {"expanded", false}, {"nameColor", QColor(Qt::transparent)}};
         for (const QString &view : {QString("FileTile"), QString("FileRow")}) {
             QQmlComponent component(&engine);
-            component.setData(("import QtQuick\n" + view + " { width: 168; height: 192 }\n").toUtf8(),
+            component.setData(("import QtQuick\n" + view + " { width: 168; height: 192; nameColor: \"transparent\" }\n").toUtf8(),
                               QUrl::fromLocalFile(sourceFolder() + "/CutFadeTest.qml"));
             QVariantMap properties = item;
             if (view == "FileTile")
@@ -5377,6 +5379,7 @@ private slots:
                     index: 0; name: "target"; path: targetPath; isDir: true
                     kind: "folder"; mime: "inode/directory"; extension: ""
                     size: 0; modified: new Date(0); itemCount: 0; icon: ""; selected: false
+                    nameColor: "transparent"
                 }
                 Image { id: probe; objectName: "probe"; source: entry.dragImage; visible: false }
             }
@@ -6963,6 +6966,7 @@ private slots:
                     isDir: false; kind: "item"; mime: ""; extension: "100.64.0.1"
                     itemCount: 0; icon: "file"; size: 0; modified: new Date(0)
                     selected: false; current: false; cursor: false
+                    nameColor: "transparent"
                 }
             }
         )", QUrl::fromLocalFile(sourceFolder() + "/PluginTileCursorFrameTest.qml"), true),

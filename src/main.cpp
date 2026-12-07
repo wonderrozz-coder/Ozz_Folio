@@ -20,6 +20,7 @@
 #include "dragpicture.h"
 #include "filemanager1.h"
 #include "foldermodel.h"
+#include "colors.h"
 #include "helddrag.h"
 #include "kineticscroll.h"
 #include "places.h"
@@ -244,6 +245,7 @@ static int preview(QGuiApplication &app) {
     Translator translator;
     app.installTranslator(&translator);
     Theme theme;
+    Colors colors(&theme);
     // The system's fixed-width font (Omarchy's pick) and its size, followed
     // live: Folio's own font.
     theme.followSystemFont();
@@ -259,6 +261,7 @@ static int preview(QGuiApplication &app) {
     engine.addImageProvider("thumb", new ThumbnailProvider(&thumbnails));
     engine.rootContext()->setContextProperty("translator", &translator);
     engine.rootContext()->setContextProperty("theme", &theme);
+    engine.rootContext()->setContextProperty("colors", &colors);
     engine.rootContext()->setContextProperty("previewer", &previewer);
     engine.load(QUrl("qrc:/FolioUI/PreviewWindow.qml"));
     if (engine.rootObjects().isEmpty())
@@ -271,6 +274,7 @@ static int preview(QGuiApplication &app) {
 struct Session {
     Translator translator;
     Theme theme;
+    Colors colors{&theme};
     Places places;
     Thumbnails thumbnails;
     Plugins plugins;
@@ -289,6 +293,7 @@ struct Session {
         engine.addImageProvider("plugin-icon", new PluginIconProvider);
         engine.rootContext()->setContextProperty("translator", &translator);
         engine.rootContext()->setContextProperty("theme", &theme);
+        engine.rootContext()->setContextProperty("colors", &colors);
         engine.rootContext()->setContextProperty("places", &places);
         engine.rootContext()->setContextProperty("plugins", &plugins);
     }

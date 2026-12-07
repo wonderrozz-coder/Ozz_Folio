@@ -23,6 +23,7 @@ Item {
     required property bool selected
     required property int depth
     required property bool expanded
+    required property color nameColor
 
     property bool current: false
     // The keyboard's cursor on an item that isn't selected (moved there with
@@ -171,7 +172,8 @@ Item {
             Layout.minimumWidth: 120
             horizontalAlignment: Text.AlignLeft
             text: row.name
-            color: row.cut ? theme.secondaryForeground : row.current ? theme.accent : theme.foreground
+            color: row.cut ? theme.secondaryForeground : row.current ? theme.accent
+                 : row.nameColor.a > 0 ? row.nameColor : theme.foreground
             elide: Text.ElideMiddle
         }
         // The size and date columns grow with the text, so the system's text

@@ -1,4 +1,5 @@
 #include "foldermodel.h"
+#include "colors.h"
 #include "fileops.h"
 
 #include <QCache>
@@ -77,6 +78,10 @@ FolderModel::FolderModel(QObject *parent) : QAbstractListModel(parent) {
     connect(this, &FolderModel::pathChanged, this, &FolderModel::expandableChanged);
     connect(this, &FolderModel::queryChanged, this, &FolderModel::expandableChanged);
     connect(this, &FolderModel::narrowChanged, this, &FolderModel::expandableChanged);
+    // The config file or the theme changed: names take their new colours
+    // without re-reading the folder.
+    if (Colors *colors = Colors::instance())
+        connect(colors, &Colors::changed, this, &FolderModel::recolor);
 }
 
 // Generations start at 1, so 0 stops any search or folder count still
@@ -145,17 +150,46 @@ bool FolderModel::sameListing(const QVector<Entry> &a, const QVector<Entry> &b) 
 }
 
 void FolderModel::setEntries(const QVector<Entry> &entries) {
+    // Cached listings and theme switches carry colours computed earlier: put
+    // the current ones on once, here, before the view sees the rows.
+    QVector<Entry> colored = entries;
+    applyNameColors(colored);
     beginResetModel();
     if (m_narrow.isEmpty()) {
-        m_entries = entries;
+        m_entries = colored;
         m_listed.clear();
     } else {
-        m_listed = entries;
-        m_entries = narrowed(entries, m_narrow);
+        m_listed = colored;
+        m_entries = narrowed(colored, m_narrow);
     }
     m_pathIndexDirty = true;
     endResetModel();
     emit countChanged();
+}
+
+void FolderModel::applyNameColors(QVector<Entry> &entries) {
+    const std::shared_ptr<const ColorState> state = Colors::snapshot();
+    if (!state || !state->scheme || !state->scheme->enabled) {
+        for (Entry &entry : entries)
+            entry.nameColor = {};
+        return;
+    }
+    const qint64 now = QDateTime::currentSecsSinceEpoch();
+    // One resolver per batch: a whole extension's colour is adapted once.
+    ColorResolver resolver(state->scheme, state->palette);
+    for (Entry &entry : entries) {
+        const qint64 modified = entry.modified.isValid() ? entry.modified.toSecsSinceEpoch() : -1;
+        entry.nameColor = resolver.colorFor(entry.name, entry.isDir, entry.isLink, modified, now);
+    }
+}
+
+void FolderModel::recolor() {
+    if (m_entries.isEmpty() && m_listed.isEmpty())
+        return;
+    applyNameColors(m_listed);
+    applyNameColors(m_entries);
+    if (!m_entries.isEmpty())
+        emit dataChanged(index(0), index(m_entries.size() - 1), {NameColorRole});
 }
 
 void FolderModel::ensurePathIndex() const {
@@ -196,6 +230,7 @@ QVariant FolderModel::data(const QModelIndex &index, int role) const {
     case IconRole: return e.icon;
     case DepthRole: return e.depth;
     case ExpandedRole: return m_expanded.contains(e.path);
+    case NameColorRole: return e.nameColor.isValid() ? e.nameColor : QColor(0, 0, 0, 0);
     }
     return {};
 }
@@ -206,6 +241,7 @@ QHash<int, QByteArray> FolderModel::roleNames() const {
         {ModifiedRole, "modified"}, {KindRole, "kind"}, {MimeRole, "mime"},
         {ExtensionRole, "extension"}, {ItemCountRole, "itemCount"}, {SelectedRole, "selected"},
         {IconRole, "icon"}, {DepthRole, "depth"}, {ExpandedRole, "expanded"},
+        {NameColorRole, "nameColor"},
     };
 }
 
@@ -647,11 +683,12 @@ bool statEntry(int dfd, const char *name, struct stat *st, int *linkError) {
 }
 
 FolderModel::Entry entryFromStat(const QString &name, const QString &fullPath, const struct stat *st,
-                                 const QMimeDatabase &mimes, int linkError = 0) {
+                                 const QMimeDatabase &mimes, int linkError = 0, bool isLink = false) {
     FolderModel::Entry e;
     e.name = name;
     e.path = fullPath;
     const bool brokenLink = st && S_ISLNK(st->st_mode);
+    e.isLink = isLink || brokenLink;
     e.isDir = st && S_ISDIR(st->st_mode);
     e.size = brokenLink ? -1 : (!st || e.isDir) ? 0 : qint64(st->st_size);
     if (st)
@@ -1005,10 +1042,12 @@ QVector<FolderModel::Entry> FolderModel::list(const QString &path, bool showHidd
         struct stat st;
         int linkError = 0;
         const bool ok = statEntry(dfd, raw, &st, &linkError);
-        entries.push_back(entryFromStat(name, prefix + name, ok ? &st : nullptr, mimes, linkError));
+        entries.push_back(entryFromStat(name, prefix + name, ok ? &st : nullptr, mimes, linkError,
+                                        ent->d_type == DT_LNK));
     }
     ::closedir(dir);
     sortEntries(entries, sort, locale, foldersFirst);
+    applyNameColors(entries);
     return entries;
 }
 
@@ -1048,11 +1087,12 @@ FolderModel::Entry FolderModel::entryFor(const QFileInfo &info, const QMimeDatab
         struct stat st{};
         int linkError = 0;
         const bool ok = statEntry(AT_FDCWD, encoded.constData(), &st, &linkError);
-        return entryFromStat(info.fileName(), path, ok ? &st : nullptr, mimes, linkError);
+        return entryFromStat(info.fileName(), path, ok ? &st : nullptr, mimes, linkError, true);
     }
     Entry e;
     e.name = info.fileName();
     e.path = path;
+    e.isLink = info.isSymLink();
     e.isDir = info.isDir();
     e.size = e.isDir ? 0 : info.size();
     e.modified = info.lastModified();
@@ -1122,7 +1162,9 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
     since.start();
     const auto tell = [&](bool all) {
         if (found && entries.size() > told && (all || since.elapsed() >= 100)) {
-            found(entries.mid(told));
+            QVector<Entry> page = entries.mid(told);
+            applyNameColors(page);
+            found(page);
             told = entries.size();
             since.restart();
         }
@@ -1195,7 +1237,8 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
                 if (candidate) {
                     const QString fullPath = dirPrefix + name;
                     const bool ok = loadStat();
-                    Entry e = entryFromStat(name, fullPath, ok ? &st : nullptr, mimes, linkError);
+                    Entry e = entryFromStat(name, fullPath, ok ? &st : nullptr, mimes, linkError,
+                                            ent->d_type == DT_LNK);
                     e.name = fullPath.startsWith(rootPrefix) ? fullPath.mid(rootPrefix.size()) : fullPath;
                     // Only what fits a file chooser's filter uses up the limit.
                     if (compiledFilter.matches(e))
@@ -1217,6 +1260,7 @@ QVector<FolderModel::Entry> FolderModel::search(const QString &root, const QStri
     }
     tell(true);
     sortEntries(entries, sort, locale, foldersFirst);
+    applyNameColors(entries);
     return entries;
 }
 
@@ -1593,6 +1637,7 @@ QVector<FolderModel::Entry> FolderModel::listRecent(const QString &xbel, bool sh
         if (entries.size() == limit)
             break;
     }
+    applyNameColors(entries);
     return entries;
 }
 

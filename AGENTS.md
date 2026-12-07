@@ -8,7 +8,8 @@ edits, with rule order deciding what wins.
 Read [docs/colors-plan.md](docs/colors-plan.md) before touching colour code. It
 has the full spec, the default rules, and the performance post-mortem from the
 first attempt on Omafile. The tested JS reference implementation and its tests
-are in [docs/reference/](docs/reference/).
+are in [docs/reference/](docs/reference/). The user-facing format and examples
+are in [docs/colors.md](docs/colors.md).
 
 ## Build, test, run
 
@@ -26,27 +27,31 @@ until the feature is stable.
 
 ## Where things are
 
+- `src/colors.h` / `src/colors.cpp` — the matcher and the `Colors` singleton:
+  JSON parser, defaults, suffix fast path, compiled regex fallback, age,
+  priority, theme contrast adaptation, `QFileSystemWatcher` reload, and
+  `openConfig()`.
 - `src/foldermodel.h` / `src/foldermodel.cpp` — one folder as a
   `QAbstractListModel`. Listing runs on a `QThreadPool`; the `Entry` struct
-  carries `name`, `path`, `isDir`, `size`, `modified`, `mime`, `extension`,
-  `kind`. Add a colour field here and a `NameColorRole`, and compute it in the
-  listing thread, not in QML.
-  - `FolderModel::list()` around line 969 is the single listing entry point.
-  - `entryFromStat()` around line 649 builds an `Entry`; `collect`/search
-    around lines 1180–1210 is the other place entries are built.
-  - `data()` around line 181 returns roles; `roleNames()` around line 203.
-- `src/FileRow.qml` — the name `FolioText` (around line 174) colours a row in
-  the list and column views.
-- `src/FileTile.qml` — the name text in the grid (`tile.name`).
+  carries `name`, `path`, `isDir`, `isLink`, `size`, `modified`, `mime`,
+  `extension`, `kind`, and `nameColor`. `applyNameColors()` runs in the listing
+  thread; `NameColorRole` exposes it. `setEntries()` recolours cached listings
+  and `recolor()` handles a config/theme change.
+  - `FolderModel::list()` is the single listing entry point.
+  - `entryFromStat()` builds an `Entry`; search and recent-file collection are
+    the other places entries are built.
+  - `data()` returns roles; `roleNames()` maps `nameColor`.
+- `src/FileRow.qml` — the name `FolioText` colours a row in the list and
+  column views: `row.nameColor.a > 0 ? row.nameColor : theme.foreground`.
+- `src/FileTile.qml` — the name text in the grid, same rule.
+- `src/ViewButtons.qml` — the palette button calls `colors.openConfig()`.
 - `src/theme.h` / `src/theme.cpp` — palette the QML uses (`theme.foreground`,
-  `theme.accent`, `theme.background`, …). Reuse its contrast logic for the
-  "adapt to theme" option if possible.
-- `src/main.cpp` — registers `FolderModel` and sets `theme`, `backend`,
-  `places`, `plugins` as context properties. A `ColorRules` singleton belongs
-  beside them.
-- Settings today are `~/.config/folio/folio.conf` via `QSettings`. The colour
-  rules should live in `~/.config/folio/colors.json` and be watched with
-  `QFileSystemWatcher`, like `Theme` watches theme files.
+  `theme.accent`, `theme.background`, …). `NamePalette` maps foreground,
+  background, accent, urgent (red) and muted (secondary foreground).
+- `src/main.cpp` — registers `FolderModel` and sets `theme`, `colors`,
+  `backend`, `places`, `plugins` as context properties.
+- The colour rules live in `~/.config/folio/colors.json`, written with defaults
+  on first start and watched with `QFileSystemWatcher`.
 
 ## Performance rules (learned the hard way)
 
@@ -80,7 +85,10 @@ roughly half a second, despite the matcher itself taking milliseconds.
 - Fork: `wonderrozz-coder/Ozz_Folio`, local `/home/ozz/MyAI/Ozz_Folio`,
   `origin` = the fork, branch `main`, tracking `origin/main`.
 - Baseline is green: `bin/build` produces `build/folio`, and `bin/test` passes
-  all 7 suites (≈45 s offscreen). Docs pushed at `0d1a5ee` (2026-12-07).
+  all suites (≈45 s offscreen). Docs pushed at `0d1a5ee` (2026-12-07).
+- Colours are implemented: `src/colors.*`, `NameColorRole`, delegate bindings,
+  palette button, `docs/colors.md`, and 18 matcher tests in
+  `tests/test_colors.cpp`.
 - Upstream sync:
   ```bash
   git remote add upstream https://github.com/omacom/folio.git
@@ -100,10 +108,16 @@ roughly half a second, despite the matcher itself taking milliseconds.
 ## Next steps
 
 1. ~~Get `bin/build` and `bin/test` green on this fork.~~ Done (2026-12-07).
-2. Port the matcher to `src/colors.{h,cpp}`: JSON parse, defaults, suffix fast
-   path, compiled regex fallback, age, priority, contrast adaptation.
-3. Add `NameColorRole` and compute it in the listing thread; delegates read it.
-4. Add a "File colours" action that opens `~/.config/folio/colors.json` (and a
-   help entry), then a small editor only if the user wants one.
-5. Test on `~/Music`, `~/Downloads` and a 5,000-file folder against stock
-   `folio`; folder open must stay instant.
+2. ~~Port the matcher to `src/colors.{h,cpp}`.~~ Done, with
+   `tests/test_colors.cpp` (18 tests: parser, priority, age, BGR, masks,
+   adaptation).
+3. ~~Add `NameColorRole` and compute it in the listing thread; delegates read
+   it.~~ Done, including recolour on config/theme change.
+4. ~~Add a "File colours" action that opens `~/.config/folio/colors.json`.~~
+   Done as the palette button in `ViewButtons.qml`; no in-app editor.
+5. Visual check on `~/Music`, `~/Downloads` and a 5,000-file folder against
+   stock `folio`; folder open must stay instant. Check config reload while
+   switching themes.
+6. Optional: help-overlay entry or a key binding for the palette button, and a
+   small status if `colors.json` fails to parse (`Colors::error` is exposed but
+   not shown yet).

@@ -199,6 +199,7 @@
     "one": "Emptying the trash: %L1 of %Ln item…",
     "other": "Emptying the trash: %L1 of %Ln items…"
   },
+  "Edit file name colours": "Edit file name colours",
   "Emptying the trash…": "Emptying the trash…",
   "Escape closes": "Escape closes",
   "Everything else": "Everything else",
@@ -219,6 +220,7 @@
   },
   "Extracting needs bsdtar, from the libarchive package.": "Extracting needs bsdtar, from the libarchive package.",
   "FAT32 can't have %1 in a drive's name.": "FAT32 can't have %1 in a drive's name.",
+  "File name colours": "File name colours",
   "Files": "Files",
   "Files can't be pasted here.": "Files can't be pasted here.",
   "First or last item": "First or last item",

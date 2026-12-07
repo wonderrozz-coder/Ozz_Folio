@@ -10,6 +10,7 @@ Files (`folio`) is Omarchy's file manager. It's one quiet window that follows yo
 - **Right-click** (or Alt+Enter) to open with another app, rename, duplicate, compress, share by Dropbox link, Taildrop or LocalSend, and delete. Copy and paste work with other apps, and nothing is ever overwritten.
 - **Split** the window in two with Ctrl+Alt+N to move things between folders.
 - **Plugins** add sidebar sections, Share entries and views; Tailscale, Dropbox and LocalSend are plugins too. [docs/plugins.md](docs/plugins.md) shows how to write one.
+- **File name colours**, Total Commander style: names by type, name pattern and age, from `~/.config/folio/colors.json`. The palette button or Ctrl+Alt+C opens it; [docs/colors.md](docs/colors.md) explains the rules.
 
 | Columns | Preview |
 | --- | --- |
@@ -30,6 +31,7 @@ Files (`folio`) is Omarchy's file manager. It's one quiet window that follows yo
 | Ctrl+Shift+N | New folder |
 | Ctrl+P | Pin the folder |
 | Ctrl+N, Ctrl+Alt+N | New window, split |
+| Ctrl+Alt+C | Edit file name colours |
 | Tab, Shift+Tab | Sidebar, panes and details |
 | ? | Every other shortcut |
 

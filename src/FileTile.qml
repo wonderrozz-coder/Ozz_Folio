@@ -24,6 +24,7 @@ Item {
     required property var size
     required property var modified
     required property bool selected
+    required property color nameColor
 
     property bool current: false
     // The keyboard's cursor on an item that isn't selected (moved there with
@@ -94,7 +95,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width - 28
         text: tile.name
-        color: tile.cut ? theme.secondaryForeground : tile.current ? theme.accent : theme.foreground
+        color: tile.cut ? theme.secondaryForeground : tile.current ? theme.accent
+             : tile.nameColor.a > 0 ? tile.nameColor : theme.foreground
         size: 12
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WrapAtWordBoundaryOrAnywhere

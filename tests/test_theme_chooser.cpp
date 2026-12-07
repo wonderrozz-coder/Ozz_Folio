@@ -2189,6 +2189,7 @@ private slots:
                         expanded: false
                         detailed: true
                         tree: true
+                        nameColor: "transparent"
                     }
                 }
 

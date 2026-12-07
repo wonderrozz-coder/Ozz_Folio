@@ -95,6 +95,22 @@ Row {
             }
         }
     }
+    // Opens colors.json in the user's editor. The file is created with the
+    // default rules on first use, so there is always something to edit.
+    IconButton {
+        id: colorsButton
+        quiet: true
+        glyphSize: 13
+        implicitWidth: buttons.buttonSize
+        implicitHeight: buttons.buttonSize
+        visible: !chooser
+        glyph: "palette"
+        text: qsTr("File name colours")
+        onClicked: {
+            if (typeof colors !== "undefined")
+                colors.openConfig()
+        }
+    }
     // Shows the current view; clicking moves to the next one.
     IconButton {
         quiet: true
