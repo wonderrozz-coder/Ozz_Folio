@@ -1,7 +1,7 @@
 # Ozz_Folio — notes for coding agents
 
 Fork of [omacom/folio](https://github.com/omacom/folio), Omarchy's file manager.
-This fork exists to add **Total Commander-style file name colours**: colour a
+This fork exists to add **my own file name colour rules**: colour a
 file's name by its type, its age, or a name pattern, from a config file the user
 edits, with rule order deciding what wins.
 
@@ -36,7 +36,7 @@ until the feature is stable.
   JSON parser, defaults, suffix fast path, compiled regex fallback, age,
   priority, theme contrast adaptation, `QFileSystemWatcher` reload,
   `openConfig()`, and the writable `enabled` toggle.
-- `src/fileicons.h` / `src/fileicons.cpp` — the Yazi 2D tables, generated:
+- `src/fileicons.h` / `src/fileicons.cpp` — the Yazi icon tables, generated:
   folders by name, then exact file names, then extensions, with a plain sheet
   and folder fallback. `FileIcons::forEntry()` is pure and thread-safe.
 - `src/foldermodel.h` / `src/foldermodel.cpp` — one folder as a
@@ -99,7 +99,7 @@ roughly half a second, despite the matcher itself taking milliseconds.
   palette button, `docs/colors.md`, and 21 matcher tests in
   `tests/test_colors.cpp`. Age rules cover folders; `bin/install-local` puts the
   fork at `~/.local/bin/folio-ozz` with a "Files (Ozz)" launcher entry.
-- Icons: `src/fileicons.*` from the Yazi 2D tables, `IconGlyphRole` and
+- Icons: `src/fileicons.*` from Yazi's tables, `IconGlyphRole` and
   `IconColorRole`, a delegate `Text` in the Nerd Font, and a
   `tests/test_fileicons.cpp` lookup suite. The palette button now opens a menu
   with colour and icon switches plus "Edit colours file…". The icon switch is

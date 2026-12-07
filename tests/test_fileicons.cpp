@@ -2,7 +2,7 @@
 
 #include <QTest>
 
-// The tables come from Yazi 2D; these pin the lookup order so a regenerate
+// The tables come from Yazi; these pin the lookup order so a regenerate
 // cannot quietly change what a common file looks like.
 class TestFileIcons : public QObject {
     Q_OBJECT

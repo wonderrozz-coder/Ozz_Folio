@@ -1,4 +1,4 @@
-// Generated from the Yazi 2D fork's src/icons.rs; do not edit by hand.
+// Generated from the icon tables in Yazi's src/icons.rs; do not edit by hand.
 #include "fileicons.h"
 
 #include <QHash>

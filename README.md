@@ -1,22 +1,22 @@
 # Ozz_Folio
 
 Ozz_Folio is [Files (Folio)](https://github.com/omacom/folio), Omarchy's file
-manager, with two additions of mine: **Total Commander-style file name colours**
-and **Yazi 2D's file icons**. It installs beside the stock app as **Files (Ozz)**
+manager, with two additions of mine: **my own file name colour rules**
+and **Yazi's file icons**. It installs beside the stock app as **Files (Ozz)**
 and keeps everything else as upstream.
 
 ![The grid view with picture previews and coloured names](docs/screenshots/grid-pictures.png)
 
 ## What's different
 
-- **File name colours, Total Commander style.** Names are coloured by type,
+- **File name colours, my own scheme.** Names are coloured by type,
   name pattern, and age, from `~/.config/folio/colors.json`. Rules are read in
   order, the last match wins, and the age rules overlay the type rules. Colours
   adapt to the current theme when they would be unreadable. The palette button
   opens a menu that switches the colours on or off or edits the file; Ctrl+Alt+C
   edits it directly. [docs/colors.md](docs/colors.md) has the rules.
-- **Yazi 2D file icons.** The list and column views use the Nerd Font glyphs
-  from [Yazi 2D](https://github.com/wonderrozz-coder/yazi2d): folders by name,
+- **Yazi file icons.** The list and column views use the Nerd Font glyphs
+  from [Yazi](https://github.com/sxyazi/yazi)'s icon tables: folders by name,
   then well-known file names, then extensions, each in its own colour. The grid
   keeps its real previews. `src/fileicons.cpp` is generated from Yazi's
   `src/icons.rs`.

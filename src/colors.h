@@ -57,7 +57,7 @@ public:
     QString matchColor(const QString &name, bool isDir, bool isLink,
                        qint64 modifiedSecs, qint64 nowSecs) const;
 
-    // Total Commander colours are BGR numbers; named theme colours pass
+    // BGR numbers are accepted too; named theme colours pass
     // through unchanged. Returns "" when the value is not a colour.
     static QString parseColor(const QJsonValue &value);
     static qint64 parseDuration(const QJsonValue &value, bool *ok = nullptr);

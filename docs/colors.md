@@ -1,7 +1,7 @@
 # File name colours
 
-Folio can colour a file's **name** the way Total Commander does: by type, by
-age, and by name pattern. Rules live in one file you edit:
+Folio can colour a file's **name** with my own rules: by type, by age, and by
+name pattern. Rules live in one file you edit:
 
 ```
 ~/.config/folio/colors.json
@@ -42,7 +42,7 @@ If your `colors.json` was created before age rules covered folders, remove
 
 - `#rgb`, `#rrggbb` — a literal colour
 - `#rrggbbaa` — a literal colour with alpha, CSS byte order
-- a Total Commander BGR number, such as `7339887`
+- a BGR number, such as `7339887`
 - `accent`, `urgent`, `muted`, `foreground` — follow the current theme
 
 With `"adapt": true` (the default), a literal colour that is hard to read on
@@ -75,7 +75,7 @@ stay in effect while you fix it.
 ## File icons
 
 List and columns show a Nerd Font glyph for every file and folder, with the
-same table as [Yazi 2D](https://github.com/wonderrozz-coder/yazi2d): folders by
+same table as [Yazi](https://github.com/sxyazi/yazi): folders by
 well-known name, files by exact name, then by extension, then a plain sheet.
 The glyphs use `JetBrainsMono Nerd Font`, which Omarchy installs. Files with a
 real thumbnail keep the thumbnail; plugins keep their own icon. The palette

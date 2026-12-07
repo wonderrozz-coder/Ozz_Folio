@@ -26,7 +26,7 @@ namespace {
 const char *const kHelp =
     "match: space-separated glob masks, case does not matter. "
     "kind: any, file, dir or link. newerThan/olderThan: 30s, 5m, 2h, 1d. "
-    "color: #rrggbb, a Total Commander BGR number, accent, urgent, muted or foreground. "
+    "color: #rrggbb, a BGR number, accent, urgent, muted or foreground. "
     "Later rules win.";
 
 QString pad2(int value) {
