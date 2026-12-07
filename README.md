@@ -23,9 +23,11 @@ and keeps everything else as upstream.
 - **A palette menu**, not a direct jump to the file: colours on or off, icons on
   or off, then "Edit colours file…". The icon switch is remembered in
   `~/.config/folio/folio.conf`.
-- **Side-by-side install.** `bin/install-local` puts the build at
-  `~/.local/bin/folio-ozz` and a "Files (Ozz)" entry in the launcher, without
-  touching `/usr/bin/folio` or `SUPER + SHIFT + F`.
+- **Your file manager, without replacing the package.** `bin/install-local`
+  puts the build at `~/.local/bin/folio-ozz` with a "Files (Ozz)" launcher
+  entry. `bin/set-default` then makes `folio` resolve to it, opens folders in
+  it, and points the D-Bus file-manager and file chooser services at it. The
+  stock `/usr/bin/folio` stays where it is.
 
 Everything else, including the three views, previews, sidebar, split panes,
 plugins and dialogs, is upstream Files.
@@ -47,6 +49,20 @@ Files itself is one quiet window that follows your Omarchy theme and language, w
 | Columns | Preview |
 | --- | --- |
 | ![The column view, four folders deep](docs/columns.png) | ![A photo in the preview window](docs/preview.png) |
+
+## Install as your file manager
+
+```bash
+bin/build
+bin/install-local   # ~/.local/bin/folio-ozz and "Files (Ozz)"
+bin/set-default     # also answer as `folio`, opens folders and D-Bus services
+```
+
+`bin/set-default` needs `sudo` once for `/usr/local/bin/folio`, which is earlier
+on `PATH` than `/usr/bin`. That makes Omarchy's `SUPER + SHIFT + F` and the
+stock `folio.desktop` launch this build, while `/usr/bin/folio` remains
+untouched for package updates. `bin/install-local` alone leaves the stock app
+as the default.
 
 ## Keys
 

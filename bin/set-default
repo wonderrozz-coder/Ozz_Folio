@@ -1,0 +1,36 @@
+#!/bin/bash
+# Makes Ozz_Folio the system's file manager for this user, next to the stock
+# Folio rather than over it: `folio` resolves to this build, folders open in it,
+# and the FileManager1 and file chooser services point at it.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+target="$HOME/.local/bin/folio-ozz"
+
+"$root/bin/install-local"
+
+if [[ "$(readlink -f /usr/local/bin/folio 2>/dev/null || true)" != "$target" ]]; then
+    sudo install -d /usr/local/bin
+    sudo ln -sfn "$target" /usr/local/bin/folio
+fi
+
+# Stock Omarchy runs `folio` for SUPER + SHIFT + F and in folio.desktop, and
+# /usr/local/bin comes before /usr/bin, so the name now answers with this build.
+services="$HOME/.local/share/dbus-1/services"
+install -d "$services"
+cat > "$services/org.freedesktop.FileManager1.service" <<EOF
+[D-BUS Service]
+Name=org.freedesktop.FileManager1
+Exec=$target --file-manager-service
+EOF
+cat > "$services/org.freedesktop.impl.portal.desktop.folio.service" <<EOF
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.folio
+Exec=$target chooser
+EOF
+
+xdg-mime default folio-ozz.desktop inode/directory
+systemctl --user restart xdg-desktop-portal 2>/dev/null || true
+
+echo "Default file manager: $target"
+echo "SUPER + SHIFT + F and the Files entry now open Ozz_Folio."

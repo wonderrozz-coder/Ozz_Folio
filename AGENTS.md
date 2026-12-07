@@ -18,17 +18,24 @@ bin/build        # cmake + ninja/make, output build/folio
 bin/test         # builds, then ctest offscreen
 ./build/folio ~/Music
 bin/install-local # ~/.local/bin/folio-ozz + "Files (Ozz)" launcher entry
+bin/set-default   # also answer as `folio`, default folders and D-Bus services
 ```
 
-`bin/install-local` never touches `/usr/bin/folio` or the system `folio.desktop`.
-The fork sets its desktop file name to `folio-ozz`, so the launcher, window and
-icon are distinct from stock Files; `Terminal=false` keeps it a normal window.
+`bin/install-local` never touches `/usr/bin/folio` or the system
+`folio.desktop`. The fork sets its desktop file name to `folio-ozz`, so the
+launcher, window and icon are distinct from stock Files; `Terminal=false` keeps
+it a normal window.
+
+`bin/set-default` asks for `sudo` once to link `/usr/local/bin/folio` to the
+installed build, then sets `inode/directory` and writes user D-Bus service
+files for `FileManager1` and the file chooser. `/usr/local/bin` comes before
+`/usr/bin`, so `omarchy-launch-files` (`SUPER + SHIFT + F`) and stock
+`folio.desktop` now launch this build while `/usr/bin/folio` stays untouched for
+package updates.
 
 Folio is C++17 and Qt 6 (Quick, QuickControls2, DBus, Concurrent). Do not add
-runtime dependencies. The installed stock app is `folio` 0.8.4 at
-`/usr/bin/folio`; `SUPER + SHIFT + F` launches that, not this build. Run
-`./build/folio` while developing, and do not install over `/usr/bin/folio`
-until the feature is stable.
+runtime dependencies. The stock app is `folio` 0.8.4 at `/usr/bin/folio`. Run
+`./build/folio` while developing.
 
 ## Where things are
 
