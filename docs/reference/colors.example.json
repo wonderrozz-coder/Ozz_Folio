@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "enabled": true,
+  "adapt": true,
+  "help": "match: space-separated glob masks, case does not matter. kind: any, file or dir. newerThan/olderThan: 30s, 5m, 2h, 1d. color: #rrggbb, a Total Commander BGR number, accent, urgent, muted or foreground. Later rules win.",
+  "rules": [
+    {
+      "label": "Folders",
+      "kind": "dir",
+      "match": "*",
+      "color": "accent"
+    },
+    {
+      "label": "Archives",
+      "color": "#a8a8a8",
+      "match": "*.zip *.rar *.arj *.cab *.h3m *.tut *.iso *.7z *.tar *.gz *.tgz *.bz2 *.tbz2 *.xz *.txz *.zst *.zstd *.lz *.lzma *.lzo *.cpio *.rpm *.deb *.apk *.jar *.war *.ear *.mpq *.pak *.pkg"
+    },
+    {
+      "label": "Source code",
+      "color": "#7fd4c1",
+      "match": "*.c *.h *.cc *.cpp *.cxx *.hpp *.hxx *.cs *.java *.kt *.kts *.py *.pyw *.js *.mjs *.cjs *.ts *.tsx *.jsx *.go *.rs *.rb *.php *.pl *.pm *.lua *.sh *.bash *.zsh *.fish *.ps1 *.psm1 *.sql *.json *.jsonc *.yaml *.yml *.toml *.xml *.css *.scss *.sass *.less *.qml *.vue *.svelte *.astro *.dart *.r *.mm *.swift *.vim *.el *.lisp *.clj *.cljs *.hs *.erl *.ex *.exs *.scala *.groovy *.gradle *.mk *.cmake *.nix"
+    },
+    {
+      "label": "Documents",
+      "color": "#b5affa",
+      "match": "*.rtf *.sxw *.htm *.html *.ini *.doc *.docx *.txt *.inf *.wri *.cfg *.log *.md *.markdown *.pdf *.odt *.ods *.odp *.epub *.mobi *.azw3 *.djvu *.chm *.tex *.csv *.tsv *.xls *.xlsx *.xlsm *.ppt *.pptx *.pps *.ppsx *.pages *.numbers *.key"
+    },
+    {
+      "label": "Fonts",
+      "color": "#e6c07b",
+      "match": "*.ttf *.otf *.woff *.woff2 *.eot *.pfb *.pfm"
+    },
+    {
+      "label": "Images",
+      "color": "#f76cdb",
+      "match": "*.jpg *.jpeg *.jpe *.jfif *.bmp *.gif *.png *.tif *.tiff *.webp *.avif *.heic *.heif *.jxl *.ico *.cur *.raw *.cr2 *.cr3 *.nef *.arw *.dng *.orf *.rw2 *.raf *.srw *.pef *.psd *.xcf *.exr *.hdr"
+    },
+    {
+      "label": "Design and CAD",
+      "color": "#ffff91",
+      "match": "*.cdr *.eps *.cmx *.ai *.svg *.afdesign *.afphoto *.afpub *.sketch *.fig *.indd *.idml *.qxd *.qxp *.dwg *.dxf *.dgn"
+    },
+    {
+      "label": "3D models",
+      "color": "#ff8080",
+      "match": "*.max *.obj *.3ds *.blend *.fbx *.stl *.dae *.gltf *.glb *.usd *.usdz *.abc *.step *.stp *.iges *.igs *.3dm *.c4d *.ma *.mb *.skp *.lwo *.lws *.x3d *.ply *.wrl *.ztl *.zpr"
+    },
+    {
+      "label": "Audio",
+      "color": "#6fff6f",
+      "match": "*.mp3 *.wav *.wma *.wv *.flac *.aac *.m4a *.ogg *.oga *.opus *.ape *.alac *.aiff *.aif *.mid *.midi *.mod *.xm *.it *.s3m"
+    },
+    {
+      "label": "Video",
+      "color": "#6fd7ff",
+      "match": "*.avi *.mpg *.mpeg *.mp4 *.m4v *.mkv *.mov *.wmv *.asf *.divx *.3gp *.3g2 *.ogv *.webm *.flv *.f4v *.mts *.m2ts *.vob *.ts *.bik"
+    },
+    {
+      "label": "Programs",
+      "color": "#ffff00",
+      "match": "*.exe *.lnk *.com *.bat *.cmd *.msi *.appimage *.run *.bin *.desktop"
+    },
+    {
+      "label": "Backups and working files",
+      "color": "#4b9696",
+      "match": "*.bak *.old *.orig *.backup *.tmp *.temp *.swp *.swo *.part *.crdownload *.download *.files *_files *.fil Backup_of_*.cdr *~"
+    },
+    {
+      "label": "Marked with a plus",
+      "color": "#fdf59f",
+      "match": "+*"
+    },
+    {
+      "label": "Changed in the last 24 hours",
+      "color": "#5f7590",
+      "kind": "file",
+      "match": "*",
+      "newerThan": "1d"
+    },
+    {
+      "label": "Changed in the last 20 minutes",
+      "color": "#2f7bd0",
+      "kind": "file",
+      "match": "*",
+      "newerThan": "20m"
+    },
+    {
+      "label": "Changed in the last 5 minutes",
+      "color": "#36a3ff",
+      "kind": "file",
+      "match": "*",
+      "newerThan": "5m"
+    }
+  ]
+}
