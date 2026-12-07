@@ -78,7 +78,9 @@ roughly half a second, despite the matcher itself taking milliseconds.
 ## Current state (handoff)
 
 - Fork: `wonderrozz-coder/Ozz_Folio`, local `/home/ozz/MyAI/Ozz_Folio`,
-  `origin` = the fork, `main` at upstream commit `65916bb` (2026-12-06).
+  `origin` = the fork, branch `main`, tracking `origin/main`.
+- Baseline is green: `bin/build` produces `build/folio`, and `bin/test` passes
+  all 7 suites (≈45 s offscreen). Docs pushed at `0d1a5ee` (2026-12-07).
 - Upstream sync:
   ```bash
   git remote add upstream https://github.com/omacom/folio.git
@@ -97,7 +99,7 @@ roughly half a second, despite the matcher itself taking milliseconds.
 
 ## Next steps
 
-1. Get `bin/build` and `bin/test` green on this fork.
+1. ~~Get `bin/build` and `bin/test` green on this fork.~~ Done (2026-12-07).
 2. Port the matcher to `src/colors.{h,cpp}`: JSON parse, defaults, suffix fast
    path, compiled regex fallback, age, priority, contrast adaptation.
 3. Add `NameColorRole` and compute it in the listing thread; delegates read it.
